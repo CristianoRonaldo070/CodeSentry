@@ -8,9 +8,16 @@ import type {
   RulesResponse,
 } from "../types/analysis";
 
+const configuredBase = (
+  import.meta.env.VITE_API_BASE_URL as string | undefined
+)?.trim();
+
 const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, "") ||
-  "http://localhost:8000";
+  configuredBase !== undefined && configuredBase !== ""
+    ? configuredBase.replace(/\/+$/, "")
+    : import.meta.env.DEV
+    ? "http://localhost:8000"
+    : "";
 
 export type ApiErrorKind = "offline" | "timeout" | "validation" | "server" | "unexpected";
 
