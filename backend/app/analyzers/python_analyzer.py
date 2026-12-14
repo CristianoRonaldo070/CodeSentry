@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from app.analyzers.base import LanguageAnalysisResult, compute_basic_line_metrics
-from app.analyzers.runner import get_tool_paths, probe_tool_version, run_tool_command
+from app.analyzers.runner import build_tool_command, get_tool_paths, probe_tool_version, run_tool_command
 from app.schemas.analysis import AnalysisCheck, ToolExecutionDetail
 from app.schemas.findings import Confidence, Finding, FindingCategory, Severity
 from app.schemas.metrics import CodeMetrics, ComplexityFunction
@@ -289,17 +289,19 @@ def analyze_python(
             )
             result.warnings.append("Ruff is unavailable; Python linting checks could not run.")
         else:
-            cmd = [
+            cmd = build_tool_command(
                 ruff_bin,
-                "check",
-                "--output-format",
-                "json",
-                "--select",
-                "E,F,W,B,C90,UP",
-                "--no-cache",
-                str(temp_file),
-            ]
-            res = run_tool_command(cmd)
+                [
+                    "check",
+                    "--output-format",
+                    "json",
+                    "--select",
+                    "E,F,W,B,C90,UP",
+                    "--no-cache",
+                    temp_file.name,
+                ],
+            )
+            res = run_tool_command(cmd, cwd=temp_file.parent)
             if res.timed_out:
                 result.tool_details.append(
                     ToolExecutionDetail(
@@ -407,7 +409,10 @@ def analyze_python(
             )
             result.warnings.append("Bandit is unavailable; Python security AST checks could not run.")
         else:
-            res = run_tool_command([bandit_bin, "-f", "json", "-q", str(temp_file)])
+            res = run_tool_command(
+                build_tool_command(bandit_bin, ["-f", "json", "-q", temp_file.name]),
+                cwd=temp_file.parent,
+            )
             if res.timed_out:
                 result.tool_details.append(
                     ToolExecutionDetail(
@@ -523,7 +528,10 @@ def analyze_python(
             metrics.unavailable_metrics.extend(["average_complexity", "max_complexity", "maintainability_index"])
         else:
             # Raw metrics
-            raw_res = run_tool_command([radon_bin, "raw", "-j", str(temp_file)])
+            raw_res = run_tool_command(
+                build_tool_command(radon_bin, ["raw", "-j", temp_file.name]),
+                cwd=temp_file.parent,
+            )
             raw_json = _extract_json_payload(raw_res.stdout)
             if isinstance(raw_json, dict) and raw_json:
                 first_val = next(iter(raw_json.values()))
@@ -534,7 +542,10 @@ def analyze_python(
                     metrics.blank_lines = int(first_val.get("blank", metrics.blank_lines or 0))
 
             # Cyclomatic complexity
-            cc_res = run_tool_command([radon_bin, "cc", "-j", str(temp_file)])
+            cc_res = run_tool_command(
+                build_tool_command(radon_bin, ["cc", "-j", temp_file.name]),
+                cwd=temp_file.parent,
+            )
             cc_json = _extract_json_payload(cc_res.stdout)
             cc_findings_count = 0
             complexities: List[int] = []
@@ -597,7 +608,10 @@ def analyze_python(
             metrics.functions = func_metrics
 
             # Maintainability Index
-            mi_res = run_tool_command([radon_bin, "mi", "-j", str(temp_file)])
+            mi_res = run_tool_command(
+                build_tool_command(radon_bin, ["mi", "-j", temp_file.name]),
+                cwd=temp_file.parent,
+            )
             mi_json = _extract_json_payload(mi_res.stdout)
             if isinstance(mi_json, dict) and mi_json:
                 first_mi = next(iter(mi_json.values()))

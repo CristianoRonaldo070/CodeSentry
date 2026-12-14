@@ -1,9 +1,11 @@
 """Safe subprocess execution and static-analysis tool discovery."""
 
 from dataclasses import dataclass
+import importlib.util
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 from typing import Dict, List, Optional
 
@@ -21,13 +23,25 @@ class CommandResult:
 
 
 def _resolve_python_tool(name: str) -> Optional[str]:
-    """Resolve a tool installed in the active Python environment."""
+    """Resolve a tool installed in the active Python environment or via python -m fallback."""
     bin_dir = settings.python_bin_dir
     for candidate in (bin_dir / f"{name}.exe", bin_dir / name):
         if candidate.is_file():
             return str(candidate)
     found = shutil.which(name)
-    return found
+    if found:
+        return found
+    if importlib.util.find_spec(name) is not None:
+        return f"module:{name}"
+    return None
+
+
+def build_tool_command(resolved: str, extra_args: List[str]) -> List[str]:
+    """Convert a resolved tool path or module marker into an argv list."""
+    if resolved.startswith("module:"):
+        mod_name = resolved.split(":", 1)[1]
+        return [sys.executable, "-m", mod_name, *extra_args]
+    return [resolved, *extra_args]
 
 
 def resolve_eslint_command() -> Optional[List[str]]:
@@ -130,7 +144,7 @@ def probe_tool_version(tool_name: str) -> Optional[str]:
         return None
 
     flag = "--version"
-    res = run_tool_command([tool_path, flag], timeout_seconds=5)
+    res = run_tool_command(build_tool_command(tool_path, [flag]), timeout_seconds=5)
     output = (res.stdout or res.stderr).strip()
     if res.returncode == 0 and output:
         return output.splitlines()[0][:64]

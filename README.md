@@ -145,3 +145,18 @@ A non-root backend container definition and compose file are provided:
 ```powershell
 docker compose up --build
 ```
+
+---
+
+## Deploying to Vercel
+
+Vercel configuration files are included for both projects:
+
+- **Frontend (`frontend/vercel.json`)**: Routes React Router paths to `/index.html`.
+  - Vercel Root Directory: `frontend`
+  - Framework Preset: `Vite` (`npm run build` → `dist`)
+  - Environment Variable: `VITE_API_BASE_URL=https://<your-backend-domain>`
+- **Backend (`backend/vercel.json` + `backend/api/index.py`)**: Runs FastAPI as a Python Serverless Function (`ruff`, `bandit`, `radon`, Python `ast`, security heuristics, and duplication detection).
+  - Vercel Root Directory: `backend`
+  - Environment Variables: `ENVIRONMENT=production`, `OLLAMA_ENABLED=false`, `CORS_ORIGINS=https://<your-frontend-domain>` (or `CORS_ORIGIN_REGEX=https://.*\.vercel\.app`)
+  - *Note*: Vercel's Python Serverless runtime does not include Node.js (`eslint` in `backend/tools-js/`), `cppcheck`, or `pmd`. For full multi-language native analyzer support, deploy `backend/Dockerfile` to a container host (Render, Railway, or Fly.io) and point `VITE_API_BASE_URL` to it.
