@@ -1,0 +1,13 @@
+{
+  "name": "codesentry-js-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated ESLint runtime for CodeSentry JavaScript/TypeScript static analysis",
+  "dependencies": {
+    "@eslint/js": "^9.15.0",
+    "@typescript-eslint/eslint-plugin": "^8.15.0",
+    "@typescript-eslint/parser": "^8.15.0",
+    "eslint": "^9.15.0",
+    "eslint-plugin-security": "^3.0.1"
+  }
+}

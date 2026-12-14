@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --cs-bg: #f8fafc;
+    --cs-surface: #ffffff;
+    --cs-surface-subtle: #f1f5f9;
+    --cs-border: #e2e8f0;
+    --cs-text: #0f172a;
+    --cs-text-muted: #475569;
+  }
+
+  .dark {
+    --cs-bg: #09111e;
+    --cs-surface: #0f1b2d;
+    --cs-surface-subtle: #15243b;
+    --cs-border: #1e324e;
+    --cs-text: #f1f5f9;
+    --cs-text-muted: #94a3b8;
+  }
+
+  body {
+    background-color: var(--cs-bg);
+    color: var(--cs-text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+  }
+}
+
+.cs-panel {
+  background-color: var(--cs-surface);
+  border: 1px solid var(--cs-border);
+  border-radius: 0.5rem;
+}
+
+.cm-editor {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+  outline: none !important;
+}
+
+@keyframes cs-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.cs-progress-bar {
+  animation: cs-indeterminate 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  .animate-pulse,
+  .cs-progress-bar {
+    animation: none !important;
+  }
+}
