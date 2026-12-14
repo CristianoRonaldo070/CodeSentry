@@ -150,16 +150,15 @@ docker compose up --build
 
 ## Deploying to Vercel (Single Unified Project)
 
-A unified single-project Vercel configuration is included at the repository root:
+A unified single-project **Vercel Services** configuration is included at the repository root:
 
-- [vercel.json](vercel.json): Builds `frontend/` into `frontend/dist`, routes `/api/*` to [api/index.py](api/index.py) (FastAPI), and rewrites all non-API routes to `/index.html`.
-- [requirements.txt](requirements.txt): Installs FastAPI and Python static analyzers (`ruff`, `bandit`, `radon`) for the serverless `/api/*` function.
+- [vercel.json](vercel.json): Declares `frontend` (`frontend/`, Vite) and `backend` (`backend/`, FastAPI via [backend/main.py](backend/main.py)), routing `/api/*` to `backend` and all other paths to `frontend`.
 - **Same-origin API**: In production builds, the frontend automatically calls same-origin `/api/*` when `VITE_API_BASE_URL` is unset (no cross-origin CORS issues).
 
 ### Vercel Dashboard Setup
 
 1. Click **Add New Project** and import `CristianoRonaldo070/CodeSentry`.
-2. Keep **Root Directory** as `.` (repository root) and **Framework Preset** as **Other** (the root `vercel.json` handles the build and output directory).
+2. Keep **Root Directory** as `./` and **Application Preset** as **Services** (`vercel.json` configures both `frontend` and `backend` automatically).
 3. Optional Environment Variables:
    - `ENVIRONMENT` = `production`
    - `OLLAMA_ENABLED` = `false`
