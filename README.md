@@ -2,6 +2,8 @@
 
 **Write Better. Build Safer.**
 
+**Live Deployment:** https://codesentry7.vercel.app/
+
 CodeSentry is a stateless full-stack static code quality and security analysis platform. Developers can paste source code or upload files to run real static analyzers, inspect normalized findings, compare recommended fixes side-by-side, track recent results in browser LocalStorage, and export JSON or PDF reports.
 
 ---
